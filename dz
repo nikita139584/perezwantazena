@@ -1,0 +1,130 @@
+#include <iostream>
+#include <windows.h>
+using namespace std;
+//bool
+class Fraction {
+	int chis; // числівник
+	int znam; // знаменник
+
+public:
+	Fraction();
+	Fraction(int chis, int znam);
+	Fraction(int value); // 5 == 5/1
+
+	double GetDecimal() const; // 1/2 == 0.5 3/4 == 0.75
+
+	void Print() const; // 1/2
+	void PrintDecimal() const; // 0.5
+
+	int GetChis() const {
+		return chis;
+	}
+
+	int GetZnam() const {
+		return znam;
+	}
+
+	void SetChis(int chis) {
+		this->chis = chis;
+	}
+
+	void SetZnam(int znam) {
+		if (znam == 0) throw "ERROR!\n";
+		this->znam = znam;
+	}
+
+	Fraction Sum(const Fraction& another) const;
+
+	Fraction operator + (/*this == left operand, */ const Fraction& right) {
+		cout << "CLASS METHOD +\n";
+		Fraction result;
+		result.chis = this->chis * right.znam + right.chis * this->znam;
+		result.znam = this->znam * right.znam;
+		return result;
+	}
+	Fraction operator==(const Fraction& right) const {
+		cout << "CLASS METHOD ==\n";
+		return this->chis * right.znam == this->znam * right.chis;
+	}
+};
+
+Fraction::Fraction() : Fraction(0, 1)
+{
+	cout << "DEFAULT C-TOR!\n";
+}
+
+Fraction::Fraction(int value)
+{
+	//cout << "конструктор перетворення\n";
+	chis = value;
+	znam = 1;
+}
+
+Fraction::Fraction(int chis, int znam)
+{
+	cout << "PARAM CTOR!\n";
+	SetChis(chis);
+	SetZnam(znam);
+}
+
+double Fraction::GetDecimal() const
+{
+	return (double)chis / znam;
+}
+
+void Fraction::Print() const
+{
+	cout << chis << " / " << znam << "\n";
+}
+
+void Fraction::PrintDecimal() const
+{
+	cout << GetDecimal() << "\n";
+}
+
+Fraction Fraction::Sum(const Fraction& another) const
+{
+	Fraction temp;
+	temp.chis = chis * another.znam + another.chis * znam;
+	temp.znam = znam * another.znam;
+	return temp;
+}
+
+ostream& operator << (ostream& cout, const Fraction& fr) {
+	fr.Print();
+	return cout;
+}
+
+Fraction operator + (const Fraction& left, const Fraction& right) {
+	cout << "GLOBAL FUNCTION +\n";
+	Fraction result;
+	result.SetChis(left.GetChis() * right.GetZnam() + right.GetChis() * left.GetZnam());
+	result.SetZnam(left.GetZnam() * right.GetZnam());
+	return result;
+}
+// перевантаження (не для всіх операцій, але всеж) може бути виражена у вигляді методу класу
+// 1) глобальна функція - зло, тому що вона кудись перейде в інший файл - це порушення інкапсуляції, тому що глобальна функція технічно не є частиною класу
+// 2) відриття приватних полів класу дружбою для функції - це порушення інкапсуляції
+
+int main()
+{
+	SetConsoleOutputCP(1251);
+
+	Fraction a(1, 2); // 1/2
+	cout << a << "\n"; // 1/2
+	Fraction b(3, 4); // 3/4
+	cout << b << "\n"; // 3/4
+	// cout << a.Sum(b) << "\n"; // 1/2 + 3/4
+	cout << a + b << "\n"; // нормальна коротка форма запису для людей-програмістів
+	cout << a.operator+(b) << "\n"; // для компілятора рядок вище виглядає так
+	cout << a.operator==(b) << "\n";
+	// cout << a.operator+(b); // в першу чергу компілятор шукає метод класу
+	// cout << Fraction::operator+(&a, b); // рядок вище на рівні компілятора виглядає так:
+	// cout << ::operator+(a,b); // приклад того, як би викликалася глобальна функція
+	// 
+	// 
+	// якщо є реалізація перевантаження і у вигляді глобально функції, і у вигляді методу класу, то компілятор зазвичай обирає метод класу
+
+
+	// cout << operator + (a, b) << "\n";
+}
